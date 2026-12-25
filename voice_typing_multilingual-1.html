@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الكتابة بالصوت - متعدد اللغات</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--cyan:#26a6a1;--bg:#eef5fb;--ink:#183247}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle at 10% 10%,#d6f1f0 0,transparent 30%),linear-gradient(135deg,#eaf2fb,#f8fbff 55%,#e5f2f5);color:var(--ink);padding:22px}
+.wrap{max-width:850px;margin:28px auto}.hero{background:linear-gradient(120deg,#102a43,#1769aa 65%,#168f98);color:white;padding:26px;border-radius:22px;box-shadow:0 12px 32px #173d5b30}.hero h1{margin:0 0 8px;font-size:clamp(24px,5vw,34px)}.hero p{margin:0;opacity:.9;line-height:1.8}.panel{background:#ffffffed;margin-top:18px;padding:22px;border-radius:20px;box-shadow:0 8px 28px #173d5b18;border:1px solid #dce8f2}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{flex:1;min-width:190px}label{display:block;font-weight:bold;margin:0 0 8px}select,textarea{font:inherit;width:100%;border:1px solid #c9d8e5;border-radius:12px;background:#fff;padding:13px;color:var(--ink)}select:focus,textarea:focus{outline:2px solid #8ccbd0;border-color:#168f98}textarea{margin-top:16px;min-height:260px;resize:vertical;line-height:1.9;font-size:18px}.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:bold;cursor:pointer}.primary{background:linear-gradient(120deg,#1769aa,#168f98);color:white}.stop{background:#fff0ed;color:#b43d2e;border:1px solid #f2c7bf}.soft{background:#eaf2f8;color:#23465f}.status{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f0f6fa;color:#35556d;line-height:1.7}.status.live{background:#e8f8f3;color:#17654e}.hint{font-size:13px;color:#60788b;line-height:1.8;margin:14px 2px 0}.count{font-size:13px;color:#60788b;margin-top:8px;text-align:left;direction:ltr}.foot{text-align:center;color:#60788b;font-size:12px;margin:18px}
+@media(max-width:520px){body{padding:12px}.wrap{margin:8px auto}.hero,.panel{padding:18px}.field{min-width:100%}button{flex:1}}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><h1>🎙️ الكتابة بالصوت</h1><p>تحدث بالعربية أو الفرنسية أو الإنجليزية أو غيرها، وسيحوّل المتصفح كلامك إلى نص يمكنك نسخه وتعديله.</p></header>
+<section class="panel">
+<div class="controls"><div class="field"><label for="lang">لغة التعرّف على الكلام</label><select id="lang">
+<option value="ar-DZ">العربية (الجزائر)</option><option value="ar-SA">العربية</option><option value="fr-FR">Français</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="es-ES">Español</option><option value="de-DE">Deutsch</option><option value="it-IT">Italiano</option><option value="pt-PT">Português</option><option value="tr-TR">Türkçe</option><option value="nl-NL">Nederlands</option><option value="ru-RU">Русский</option><option value="zh-CN">中文</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option><option value="hi-IN">हिन्दी</option><option value="ur-PK">اردو</option><option value="auto">لغة الجهاز (تلقائي)</option>
+</select></div></div>
+<textarea id="output" placeholder="سيظهر النص الذي تمليه هنا..." spellcheck="true"></textarea><div class="count" id="count">0 words</div>
+<div class="buttons"><button class="primary" id="start">🎙️ ابدأ التحدث</button><button class="stop" id="stop" disabled>■ إيقاف</button><button class="soft" id="copy">نسخ النص</button><button class="soft" id="clear">مسح</button></div>
+<div class="status" id="status">جاهز. اختر اللغة ثم اضغط «ابدأ التحدث» واسمح باستخدام الميكروفون.</div>
+<p class="hint">مهم: ميزة التعرف الصوتي تعتمد على المتصفح والاتصال بالإنترنت وقد لا تعمل في كل المتصفحات. خيار «لغة الجهاز» يستخدم لغة المتصفح، ولا يضمن اكتشاف عدة لغات مختلطة تلقائياً داخل الجملة. للحصول على أفضل نتيجة، اختر لغة الكلام قبل البدء.</p>
+</section><div class="foot">صفحة إملاء صوتي مستقلة — لا يتم حفظ النص في أي خادم بواسطة هذه الصفحة.<br><strong>تصميم وبرمجة: بن حمو أبوبكر</strong><br>الهاتف: <a href="tel:0663267235" style="color:inherit;text-decoration:none;direction:ltr;display:inline-block">0663267235</a></div></main>
+<script>
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const startBtn=document.getElementById('start'),stopBtn=document.getElementById('stop'),statusBox=document.getElementById('status'),out=document.getElementById('output'),lang=document.getElementById('lang'),count=document.getElementById('count');
+let recognition=null,active=false;
+function updateCount(){count.textContent=out.value.trim()?out.value.trim().split(/\s+/).length+' words':'0 words'}
+out.addEventListener('input',updateCount);
+function setStatus(msg,live=false){statusBox.textContent=msg;statusBox.className='status'+(live?' live':'')}
+function getLanguage(){if(lang.value!=='auto')return lang.value;return (navigator.language||'ar-DZ')}
+function start(){if(!SpeechRecognition){setStatus('هذا المتصفح لا يدعم الإملاء الصوتي. افتح الصفحة في Google Chrome على Android أو حاسوبك.');return}
+try{recognition=new SpeechRecognition();recognition.lang=getLanguage();recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
+recognition.onstart=()=>{active=true;startBtn.disabled=true;stopBtn.disabled=false;setStatus('أستمع إليك الآن... تحدث بوضوح.',true)};
+recognition.onresult=(event)=>{let finalText='';let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const t=event.results[i][0].transcript;if(event.results[i].isFinal)finalText+=t+' ';else interim+=t}if(finalText){out.value+=(out.value&&!out.value.endsWith(' ')?' ':'')+finalText;updateCount()}setStatus(interim?'أسمع: '+interim:'تمت إضافة الكلام إلى النص.',true)};
+recognition.onerror=(e)=>{let m='حدث خطأ في الميكروفون أو التعرف الصوتي.';if(e.error==='not-allowed')m='يرجى السماح للمتصفح باستخدام الميكروفون من إعدادات الموقع.';if(e.error==='network')m='تعذر الاتصال بخدمة التعرف الصوتي. تحقق من الإنترنت.';if(e.error==='no-speech')m='لم أسمع كلاماً. حاول مرة أخرى.';setStatus(m);};
+recognition.onend=()=>{active=false;startBtn.disabled=false;stopBtn.disabled=true;if(statusBox.classList.contains('live'))setStatus('توقف الاستماع. يمكنك متابعة النص أو بدء تسجيل جديد.')};recognition.start();
+}catch(e){setStatus('تعذر بدء الميكروفون. تحقق من أذونات الموقع ثم أعد المحاولة.')}}
+function stop(){if(recognition&&active)recognition.stop()}
+startBtn.addEventListener('click',start);stopBtn.addEventListener('click',stop);
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out.value);setStatus('تم نسخ النص.')}catch(e){out.select();document.execCommand('copy');setStatus('تم نسخ النص.')}});
+document.getElementById('clear').addEventListener('click',()=>{out.value='';updateCount();setStatus('تم مسح النص.')});
+lang.addEventListener('change',()=>{if(active){stop();setStatus('تم تغيير اللغة. اضغط ابدأ التحدث من جديد.')} });
+</script></body></html>
